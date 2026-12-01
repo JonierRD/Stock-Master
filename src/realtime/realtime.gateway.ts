@@ -7,6 +7,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Server, Socket } from 'socket.io';
+import { WsRateLimiterService } from '../rate-limit/ws-rate-limiter.service';
 
 @WebSocketGateway({
   namespace: 'realtime',
@@ -26,6 +27,7 @@ export class RealtimeGateway
   constructor(
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    private readonly wsRateLimiter: WsRateLimiterService,
   ) {}
 
   async handleConnection(client: Socket): Promise<void> {
@@ -48,6 +50,7 @@ export class RealtimeGateway
         secret: this.configService.get<string>('JWT_SECRET'),
       });
       client.data.user = payload;
+      this.wsRateLimiter.attach(client);
     } catch {
       client.disconnect(true);
     }
