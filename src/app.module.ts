@@ -7,12 +7,10 @@ import { MovementsModule } from './movements/movements.module';
 import { ProductsModule } from './products/products.module';
 import { UsersModule } from './users/users.module';
 import { RealtimeModule } from './realtime/realtime.module';
-import { RateLimitModule } from './rate-limit/rate-limit.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    RateLimitModule,
     RealtimeModule,
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],

@@ -14,7 +14,6 @@ import { GetUser } from '../auth/decorators/get-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
-import { RateLimitMovement } from '../rate-limit/decorators/rate-limit.decorators';
 import { User } from '../users/user.entity';
 import { CreateMovementDto } from './dto/create-movement.dto';
 import { MovementsService } from './movements.service';
@@ -27,7 +26,6 @@ export class MovementsController {
   constructor(private readonly movementsService: MovementsService) {}
 
   @Post('entrada')
-  @RateLimitMovement()
   @Roles(Role.BODEGUERO)
   @ApiOperation({ summary: 'Registrar entrada de productos (BODEGUERO)' })
   entrada(@Body() dto: CreateMovementDto, @GetUser() usuario: User) {
@@ -35,7 +33,6 @@ export class MovementsController {
   }
 
   @Post('salida')
-  @RateLimitMovement()
   @Roles(Role.BODEGUERO)
   @ApiOperation({ summary: 'Registrar salida de productos (BODEGUERO)' })
   salida(@Body() dto: CreateMovementDto, @GetUser() usuario: User) {
