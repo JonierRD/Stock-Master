@@ -1,5 +1,6 @@
 import { Body, Controller, Post } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -16,7 +17,17 @@ export class AuthController {
   }
 
   @Post('login')
+  @Throttle({
+    default: {
+      limit: () => Number(process.env.RATE_LIMIT_LOGIN_MAX ?? 5),
+      ttl: () => Number(process.env.RATE_LIMIT_LOGIN_TTL ?? 60) * 1000,
+    },
+  })
   @ApiOperation({ summary: 'Iniciar sesion y obtener el token JWT' })
+  @ApiResponse({
+    status: 429,
+    description: 'Demasiadas solicitudes (Rate Limit).',
+  })
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
   }

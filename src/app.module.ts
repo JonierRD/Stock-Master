@@ -1,8 +1,11 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module';
 import { CategoriesModule } from './categories/categories.module';
+import { RateLimitGuard } from './common/guards/rate-limit.guard';
 import { MovementsModule } from './movements/movements.module';
 import { ProductsModule } from './products/products.module';
 import { UsersModule } from './users/users.module';
@@ -11,6 +14,19 @@ import { RealtimeModule } from './realtime/realtime.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        throttlers: [
+          {
+            name: 'default',
+            ttl:
+              Number(configService.get<string>('RATE_LIMIT_TTL') ?? 60) * 1000,
+            limit: Number(configService.get<string>('RATE_LIMIT_MAX') ?? 100),
+          },
+        ],
+      }),
+    }),
     RealtimeModule,
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
@@ -31,5 +47,6 @@ import { RealtimeModule } from './realtime/realtime.module';
     ProductsModule,
     MovementsModule,
   ],
+  providers: [{ provide: APP_GUARD, useClass: RateLimitGuard }],
 })
 export class AppModule {}
