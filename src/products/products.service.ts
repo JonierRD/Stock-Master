@@ -5,6 +5,7 @@ import { CategoriesService } from '../categories/categories.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { Product } from './product.entity';
+import { RealtimeGateway } from '../realtime/realtime.gateway';
 
 @Injectable()
 export class ProductsService {
@@ -12,6 +13,7 @@ export class ProductsService {
     @InjectRepository(Product)
     private readonly productsRepository: Repository<Product>,
     private readonly categoriesService: CategoriesService,
+    private readonly realtimeGateway: RealtimeGateway,
   ) {}
 
   async create(dto: CreateProductDto): Promise<Product> {
@@ -26,7 +28,9 @@ export class ProductsService {
       producto.categoria = await this.categoriesService.findOne(dto.categoriaId);
     }
 
-    return this.productsRepository.save(producto);
+    const saved = await this.productsRepository.save(producto);
+    this.realtimeGateway.emitProductChanged('created', saved);
+    return saved;
   }
 
   findAll(): Promise<Product[]> {
@@ -54,12 +58,15 @@ export class ProductsService {
       producto.categoria = await this.categoriesService.findOne(dto.categoriaId);
     }
 
-    return this.productsRepository.save(producto);
+    const saved = await this.productsRepository.save(producto);
+    this.realtimeGateway.emitProductChanged('updated', saved);
+    return saved;
   }
 
   async remove(id: number): Promise<{ message: string }> {
     const producto = await this.findOne(id);
     await this.productsRepository.remove(producto);
+    this.realtimeGateway.emitProductChanged('deleted', producto);
     return { message: 'Producto eliminado correctamente' };
   }
 }

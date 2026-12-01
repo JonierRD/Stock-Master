@@ -10,6 +10,7 @@ import { Product } from '../products/product.entity';
 import { User } from '../users/user.entity';
 import { CreateMovementDto } from './dto/create-movement.dto';
 import { Movement } from './movement.entity';
+import { RealtimeGateway } from '../realtime/realtime.gateway';
 
 @Injectable()
 export class MovementsService {
@@ -17,6 +18,7 @@ export class MovementsService {
     @InjectRepository(Movement)
     private readonly movementsRepository: Repository<Movement>,
     private readonly dataSource: DataSource,
+    private readonly realtimeGateway: RealtimeGateway,
   ) {}
 
   async create(
@@ -24,7 +26,7 @@ export class MovementsService {
     usuario: User,
     tipo: MovementType,
   ): Promise<Movement> {
-    return this.dataSource.transaction(async (manager) => {
+    const movimiento = await this.dataSource.transaction(async (manager) => {
       const producto = await manager.findOne(Product, {
         where: { id: dto.productoId },
       });
@@ -59,6 +61,10 @@ export class MovementsService {
 
       return manager.save(movimiento);
     });
+
+    this.realtimeGateway.emitMovementCreated(movimiento);
+    this.realtimeGateway.emitInventoryUpdated(movimiento.producto);
+    return movimiento;
   }
 
   findAll(): Promise<Movement[]> {
