@@ -6,10 +6,12 @@ import { CategoriesModule } from './categories/categories.module';
 import { MovementsModule } from './movements/movements.module';
 import { ProductsModule } from './products/products.module';
 import { UsersModule } from './users/users.module';
+import { RealtimeModule } from './realtime/realtime.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    RealtimeModule,
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
