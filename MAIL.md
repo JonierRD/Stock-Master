@@ -1,11 +1,13 @@
-# Alertas de stock bajo por correo - RF-04
+# Correos de inventario - RF-03 y RF-04
 
-Cuando un movimiento de inventario deja el stock de un producto igual o por debajo de `STOCK_MIN_THRESHOLD` (por defecto `10`), `MovementsService` emite el evento interno `stock.changed` y `LowStockMailListener` envia una alerta por correo mediante `MailService` (Nodemailer).
+Al registrar una entrada o salida, `MovementsService` envia al usuario que hizo el movimiento un comprobante con el producto, tipo y cantidad del movimiento, stock resultante y fecha (RF-03). El correo se envia despues de guardar la transaccion y no impide registrar el movimiento si el SMTP no esta disponible.
+
+Cuando un movimiento deja el stock igual o por debajo de `STOCK_MIN_THRESHOLD` (por defecto `10`), `LowStockMailListener` envia una alerta de stock bajo por correo (RF-04).
 
 ## Destinatarios
 
-- Todos los usuarios registrados con rol `ADMIN` o `BODEGUERO`.
-- Correos adicionales opcionales definidos en `MAIL_ALERT_TO` (separados por coma).
+- RF-03: el correo asociado al usuario que registra el movimiento.
+- RF-04: usuarios con rol `ADMIN` o `BODEGUERO`, ademas de los correos opcionales de `MAIL_ALERT_TO` (separados por coma).
 
 ## Variables de entorno
 
@@ -25,8 +27,9 @@ Si `MAIL_HOST` no esta definido, la aplicacion inicia normalmente y omite el env
 
 ## Pruebas locales
 
-Ejecuta la verificacion automatizada (sin requerir servidor SMTP externo):
+Ejecuta las verificaciones automatizadas sin requerir servidor SMTP externo:
 
 ```bash
+npm run test:movement-mail
 npm run test:mail
 ```
