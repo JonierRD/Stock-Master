@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { Role } from '../common/enums/role.enum';
 import { User } from './user.entity';
 
@@ -17,6 +17,15 @@ export class UsersService {
 
   findById(id: number): Promise<User | null> {
     return this.usersRepository.findOne({ where: { id } });
+  }
+
+  findByRoles(roles: Role[]): Promise<User[]> {
+    if (roles.length === 0) {
+      return Promise.resolve([]);
+    }
+    return this.usersRepository.find({
+      where: { rol: In(roles) },
+    });
   }
 
   async create(data: {

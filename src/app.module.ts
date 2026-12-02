@@ -12,6 +12,7 @@ import { ProductsModule } from './products/products.module';
 import { UsersModule } from './users/users.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { WebsocketModule } from './websocket/websocket.module';
+import { MailModule } from './mail/mail.module';
 
 @Module({
   imports: [
@@ -51,6 +52,7 @@ import { WebsocketModule } from './websocket/websocket.module';
     ProductsModule,
     MovementsModule,
     WebsocketModule,
+    MailModule,
   ],
   // RNF-01: Activa el limite en toda la API HTTP.
   providers: [{ provide: APP_GUARD, useClass: RateLimitGuard }],
