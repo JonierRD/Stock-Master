@@ -11,6 +11,7 @@ import { MovementType } from '../common/enums/movement-type.enum';
 import { Product } from '../products/product.entity';
 import { User } from '../users/user.entity';
 import { STOCK_EVENTS, StockChangedEvent } from '../websocket/events';
+import { MailService } from '../mail/mail.service';
 import { CreateMovementDto } from './dto/create-movement.dto';
 import { Movement } from './movement.entity';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
@@ -25,6 +26,7 @@ export class MovementsService {
     private readonly dataSource: DataSource,
     private readonly realtimeGateway: RealtimeGateway,
     private readonly eventEmitter: EventEmitter2,
+    private readonly mailService: MailService,
   ) {}
 
   async create(
@@ -75,6 +77,7 @@ export class MovementsService {
       nombre: movimiento.producto.nombre,
       stock: movimiento.producto.stock,
     });
+    void this.notificarComprobante(movimiento);
     return movimiento;
   }
 
@@ -95,6 +98,35 @@ export class MovementsService {
       const detalle =
         error instanceof Error ? error.stack ?? error.message : String(error);
       this.logger.error('No se pudo emitir el evento de cambio de stock', detalle);
+    }
+  }
+
+  private async notificarComprobante(movimiento: Movement): Promise<void> {
+    try {
+      const resultado = await this.mailService.sendMovementReceipt({
+        movimientoId: movimiento.id,
+        tipo: movimiento.tipo,
+        productoId: movimiento.producto.id,
+        productoNombre: movimiento.producto.nombre,
+        cantidad: movimiento.cantidad,
+        stockActual: movimiento.producto.stock,
+        usuarioNombre: movimiento.usuario?.nombre ?? 'Usuario',
+        destinatario: movimiento.usuario?.email ?? '',
+        fecha: movimiento.fecha ?? new Date(),
+      });
+
+      if (!resultado.sent) {
+        this.logger.warn(
+          `No se envio el comprobante del movimiento #${movimiento.id}: ${resultado.reason ?? 'error desconocido'}.`,
+        );
+      }
+    } catch (error) {
+      const detalle =
+        error instanceof Error ? error.stack ?? error.message : String(error);
+      this.logger.error(
+        `Error al enviar el comprobante del movimiento #${movimiento.id}`,
+        detalle,
+      );
     }
   }
 }
