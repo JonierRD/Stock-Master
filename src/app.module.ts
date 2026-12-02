@@ -17,6 +17,7 @@ import { WebsocketModule } from './websocket/websocket.module';
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     EventEmitterModule.forRoot(),
+    // RNF-01: Define el limite general por IP y endpoint; TTL se expresa en ms.
     ThrottlerModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
@@ -51,6 +52,7 @@ import { WebsocketModule } from './websocket/websocket.module';
     MovementsModule,
     WebsocketModule,
   ],
+  // RNF-01: Activa el limite en toda la API HTTP.
   providers: [{ provide: APP_GUARD, useClass: RateLimitGuard }],
 })
 export class AppModule {}

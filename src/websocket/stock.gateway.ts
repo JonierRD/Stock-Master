@@ -78,6 +78,7 @@ export class StockGateway implements OnGatewayConnection {
     }
   }
 
+  // RF-02: Responde con el stock solo al cliente autenticado que lo consulto.
   @SubscribeMessage(STOCK_EVENTS.CONSULTAR)
   async consultarStock(
     @MessageBody() cuerpo: unknown,
@@ -118,6 +119,7 @@ export class StockGateway implements OnGatewayConnection {
     }
   }
 
+  // RF-02: Alerta solo a ADMIN y BODEGUERO cuando el stock llega al umbral.
   @OnEvent(STOCK_EVENTS.CHANGED)
   alCambiarStock(evento: StockChangedEvent): void {
     if (!this.server) {

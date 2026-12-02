@@ -23,6 +23,7 @@ export class RateLimitGuard extends ThrottlerGuard {
     super(options, storage, reflector);
   }
 
+  // RNF-01: Limita solicitudes HTTP, sin contar eventos WebSocket.
   protected async shouldSkip(context: ExecutionContext): Promise<boolean> {
     if (context.getType<string>() !== 'http') {
       return true;

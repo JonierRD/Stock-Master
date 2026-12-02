@@ -17,6 +17,7 @@ export class AuthController {
   }
 
   @Post('login')
+  // RNF-01: Limite de login configurable, con 5 intentos por minuto por defecto.
   @Throttle({
     default: {
       limit: () => Number(process.env.RATE_LIMIT_LOGIN_MAX ?? 5),
