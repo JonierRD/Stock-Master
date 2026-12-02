@@ -9,7 +9,7 @@ import { JwtService } from '@nestjs/jwt';
 import {
   ConnectedSocket,
   MessageBody,
-  OnGatewayConnection,
+  OnGatewayInit,
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
@@ -31,7 +31,7 @@ interface DatosSesion {
 }
 
 @WebSocketGateway({ transports: ['websocket', 'polling'] })
-export class StockGateway implements OnGatewayConnection {
+export class StockGateway implements OnGatewayInit<Server> {
   @WebSocketServer() private readonly server: Server;
 
   private readonly validador = new ValidationPipe({
@@ -53,29 +53,31 @@ export class StockGateway implements OnGatewayConnection {
     }
   }
 
-  async handleConnection(client: Socket): Promise<void> {
-    try {
-      const token = this.obtenerToken(client);
-      if (!token) {
-        throw new Error('Token ausente');
-      }
+  afterInit(server: Server): void {
+    server.use((client: Socket, next) => {
+      this.autenticar(client).then(
+        () => next(),
+        () => next(new Error('Token invalido o conexion no autorizada')),
+      );
+    });
+  }
 
-      const payload = await this.jwtService.verifyAsync<JwtDatos>(token);
-      const usuario = await this.usuariosService.findById(payload.sub);
-      if (!usuario) {
-        throw new Error('Usuario inexistente');
-      }
-
-      const sesion: DatosSesion = { id: usuario.id, rol: usuario.rol };
-      client.data.usuario = sesion;
-
-      await client.join(`rol:${usuario.rol}`);
-    } catch {
-      client.emit('error', {
-        mensaje: 'Token invalido o conexion no autorizada',
-      });
-      client.disconnect(true);
+  private async autenticar(client: Socket): Promise<void> {
+    const token = this.obtenerToken(client);
+    if (!token) {
+      throw new Error('Token ausente');
     }
+
+    const payload = await this.jwtService.verifyAsync<JwtDatos>(token);
+    const usuario = await this.usuariosService.findById(payload.sub);
+    if (!usuario) {
+      throw new Error('Usuario inexistente');
+    }
+
+    const sesion: DatosSesion = { id: usuario.id, rol: usuario.rol };
+    client.data.usuario = sesion;
+
+    await client.join(`rol:${usuario.rol}`);
   }
 
   // RF-02: Responde con el stock solo al cliente autenticado que lo consulto.
