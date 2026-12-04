@@ -137,7 +137,7 @@ export class StockGateway implements OnGatewayInit<Server> {
       });
     }
   }
-
+//Este método evita repetir el mismo código cada vez que ocurre un error.
   private responderError(client: Socket, mensaje: string) {
     const respuesta = { ok: false, mensaje };
     client.emit(STOCK_EVENTS.RESPUESTA, respuesta);
